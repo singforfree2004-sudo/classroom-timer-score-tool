@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 聞到夏天｜文夏紀念熱炒杯抽籤系統（高對比版）</title>
+  <style>
+    :root{
+      --bg:#000000;
+      --paper:#0e0e0e;
+      --panel:#151515;
+      --panel2:#1d1d1d;
+      --ink:#ffffff;
+      --muted:#d0d0d0;
+      --accent:#ffd84d;
+      --accent2:#ffef9a;
+      --line:#3a3a3a;
+      --danger:#ff5e5e;
+      --shadow:0 16px 36px rgba(0,0,0,.5);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+    body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;}
+    button,input,select{font:inherit}
+    .app{max-width:1320px;margin:0 auto;padding:18px}
+    .topBar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+    .brand{display:flex;align-items:center;gap:14px;min-width:0}
+    .logoMark{
+      width:64px;height:64px;border-radius:50%;
+      background:radial-gradient(circle,#101010 0 16%,transparent 17%),repeating-radial-gradient(circle,#111 0 4px,#444 5px 7px);
+      border:8px solid var(--accent);box-shadow:0 0 0 3px #fff inset,var(--shadow);flex:0 0 auto;
+    }
+    h1{margin:0;font-size:clamp(24px,3.8vw,48px);line-height:1.05;letter-spacing:.04em;font-weight:900;white-space:nowrap;color:#fff}
+    .subtitle{margin-top:6px;color:var(--accent);font-size:clamp(14px,1.5vw,20px);letter-spacing:.12em;font-weight:900}
+    .modeButtons{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .modeBtn{border:2px solid var(--accent);background:#111;color:#fff;border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer;box-shadow:none}
+    .modeBtn.active{color:#000;background:var(--accent);border-color:var(--accent)}
+    .card{background:var(--panel);border:2px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:20px}
+    .stageLayout{display:grid;grid-template-columns:1fr;gap:16px}
+    .stageMain{min-height:calc(100vh - 150px);display:flex;flex-direction:column;gap:16px;padding:20px}
+    .dateTabs{display:flex;gap:12px;flex-wrap:wrap}
+    .tab{border:2px solid var(--accent);background:#111;color:#fff;border-radius:999px;padding:13px 22px;font-size:clamp(18px,2.2vw,30px);font-weight:900;cursor:pointer;min-width:160px}
+    .tab.active{color:#000;background:var(--accent);border-color:var(--accent)}
+    .stageStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .stat{border:2px solid var(--line);border-radius:18px;padding:14px;background:var(--panel2);text-align:center}
+    .stat .num{font-size:clamp(30px,4vw,56px);font-weight:900;color:#fff;line-height:1}
+    .stat .label{margin-top:7px;color:var(--muted);font-weight:800;font-size:clamp(13px,1.5vw,18px)}
+    .drawControls{display:grid;grid-template-columns:minmax(180px,.35fr) 1fr;gap:14px;align-items:end}
+    label{display:block;font-weight:900;color:var(--accent);margin-bottom:8px;font-size:clamp(15px,1.5vw,18px)}
+    input[type="number"]{width:100%;padding:14px 16px;border-radius:16px;border:2px solid var(--accent);background:#000;font-size:clamp(24px,3vw,36px);font-weight:900;color:#fff;text-align:center}
+    .drawButton{width:100%;border:0;border-radius:24px;padding:22px 26px;font-size:clamp(32px,5vw,72px);font-weight:900;letter-spacing:.08em;background:var(--accent);color:#000;cursor:pointer;min-height:96px;box-shadow:0 0 0 2px #000 inset,0 0 0 2px var(--accent)}
+    .drawButton:active{transform:translateY(2px)}
+    .drawButton:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.25);transform:none}
+    .resultBox{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;border:3px solid var(--accent);border-radius:34px;background:#000;padding:26px;min-height:320px;position:relative;overflow:hidden}
+    .resultLabel{color:var(--accent2);font-size:clamp(18px,2.2vw,30px);font-weight:900;margin-bottom:18px;letter-spacing:.12em;text-align:center;z-index:1}
+    .numbers{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;z-index:1;width:100%}
+    .numBall{min-width:clamp(118px,18vw,230px);height:clamp(96px,14vw,172px);border-radius:clamp(20px,4vw,36px);display:flex;align-items:center;justify-content:center;background:#fff;border:4px solid var(--accent);box-shadow:none;font-size:clamp(58px,11vw,126px);font-weight:900;color:#000;letter-spacing:.03em}
+    .rolling .numBall{animation:pulse .16s infinite alternate}
+    @keyframes pulse{from{transform:translateY(0) scale(1)}to{transform:translateY(-4px) scale(1.025)}}
+    .message{margin-top:14px;color:#ff8b8b;font-weight:900;min-height:24px;text-align:center;font-size:clamp(14px,1.7vw,20px)}
+    .recentHistory{border:2px solid var(--line);background:var(--panel2);border-radius:22px;padding:14px}
+    .recentTitle{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;color:var(--accent);font-size:clamp(16px,1.7vw,22px);font-weight:900}
+    .recentItems{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .recentItem{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:#101010}
+    .recentMeta{color:var(--muted);font-size:12px;font-weight:800;margin-bottom:5px}
+    .recentNums{color:#fff;font-size:clamp(18px,2.2vw,28px);font-weight:900;letter-spacing:.06em}
+    .managementLayout{display:none;grid-template-columns:1fr .9fr;gap:18px}
+    .managementLayout.active{display:grid}
+    .stageLayout.hidden{display:none}
+    h2{margin:0 0 12px;color:var(--accent);font-size:24px;letter-spacing:.08em}
+    .rules{line-height:1.7;color:#fff;font-size:16px;padding-left:22px;margin:0}
+    .history{max-height:540px;overflow:auto;padding-right:6px}
+    .historyItem{border:2px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;background:#101010}
+    .historyTop{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-weight:800;margin-bottom:8px;font-size:14px}
+    .historyNums{font-size:25px;font-weight:900;letter-spacing:.08em;color:#fff}
+    .toolGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .smallBtn{border:2px solid var(--line);background:#111;color:#fff;border-radius:14px;padding:13px 10px;font-weight:900;cursor:pointer}
+    .smallBtn:hover,.modeBtn:hover,.tab:hover{filter:brightness(1.08)}
+    .danger{color:#fff;background:#8b1111;border-color:#d44}
+    .footer{margin-top:14px;text-align:center;color:var(--muted);font-size:13px;font-weight:700;line-height:1.5}
+    @media (max-width: 900px){
+      .app{padding:12px}.topBar{flex-direction:column;align-items:stretch}.brand{justify-content:center;text-align:center}.logoMark{width:56px;height:56px}
+      h1{white-space:normal}.modeButtons{justify-content:center}.stageMain{min-height:calc(100vh - 160px);padding:14px;border-radius:24px}
+      .dateTabs{justify-content:center}.tab{flex:1;min-width:130px}.stageStats{grid-template-columns:repeat(3,1fr)}.drawControls{grid-template-columns:1fr}
+      .drawButton{min-height:112px}.resultBox{min-height:300px;padding:18px}.recentItems{grid-template-columns:1fr}.managementLayout.active{grid-template-columns:1fr}.toolGrid{grid-template-columns:1fr}
+    }
+    @media (max-width: 520px){
+      .stageStats{grid-template-columns:1fr}.brand{align-items:flex-start;text-align:left}.numBall{width:100%;min-width:0}.numbers{gap:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topBar">
+      <div class="brand">
+        <div class="logoMark" aria-hidden="true"></div>
+        <div>
+          <h1>2026 聞到夏天</h1>
+          <div class="subtitle">文夏紀念熱炒杯抽籤系統｜高對比版</div>
+        </div>
+      </div>
+      <div class="modeButtons" aria-label="模式切換">
+        <button class="modeBtn active" id="stageModeBtn" onclick="setMode('stage')">主持模式</button>
+        <button class="modeBtn" id="manageModeBtn" onclick="setMode('manage')">管理模式</button>
+      </div>
+    </header>
+
+    <section class="stageLayout" id="stageLayout">
+      <main class="card stageMain" aria-label="主持抽籤操作區">
+        <div class="dateTabs" role="tablist" aria-label="選擇活動日期">
+          <button class="tab active" id="stage-tab-0530" onclick="switchDay('0530')">5/30（六）</button>
+          <button class="tab" id="stage-tab-0531" onclick="switchDay('0531')">5/31（日）</button>
+        </div>
+
+        <section class="stageStats" aria-label="抽籤狀態">
+          <div class="stat"><div class="num">300</div><div class="label">總號碼數</div></div>
+          <div class="stat"><div class="num" id="drawnCount">0</div><div class="label">已抽出</div></div>
+          <div class="stat"><div class="num" id="remainingCount">300</div><div class="label">剩餘號碼</div></div>
+        </section>
+
+        <section class="drawControls">
+          <div>
+            <label for="drawCount">本輪抽出幾位</label>
+            <input id="drawCount" type="number" min="1" max="300" value="3" inputmode="numeric" />
+          </div>
+          <button class="drawButton" id="drawBtn" onclick="startDraw()">開始抽籤</button>
+        </section>
+
+        <section class="resultBox" id="resultBox" aria-live="polite">
+          <div class="resultLabel" id="resultLabel">本輪中獎號碼</div>
+          <div class="numbers" id="resultNumbers">
+            <div class="numBall">---</div>
+          </div>
+          <div class="message" id="message"></div>
+        </section>
+
+        <section class="recentHistory">
+          <div class="recentTitle">
+            <span id="recentTitle">最近抽籤紀錄</span>
+            <span id="currentDayLabel">5/30（六）</span>
+          </div>
+          <div class="recentItems" id="recentItems"></div>
+        </section>
+      </main>
+    </section>
+
+    <section class="managementLayout" id="managementLayout">
+      <div class="card">
+        <h2>完整抽籤紀錄</h2>
+        <div class="dateTabs" style="margin-bottom:14px;">
+          <button class="tab active" id="manage-tab-0530" onclick="switchDay('0530')">5/30（六）</button>
+          <button class="tab" id="manage-tab-0531" onclick="switchDay('0531')">5/31（日）</button>
+        </div>
+        <div class="history" id="history"></div>
+      </div>
+
+      <aside style="display:flex;flex-direction:column;gap:18px;">
+        <section class="card">
+          <h2>抽籤規則</h2>
+          <ol class="rules">
+            <li>每日號碼範圍為 001–300。</li>
+            <li>5/30 與 5/31 分開抽籤，各自獨立計算。</li>
+            <li>已抽出之號碼將自動排除，不會重複中獎。</li>
+            <li>每輪抽出數量可依現場活動需求調整。</li>
+            <li>抽籤紀錄將保留於本機瀏覽器，並可匯出備查。</li>
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2>工作人員工具</h2>
+          <div class="toolGrid">
+            <button class="smallBtn" onclick="copyHistory()">複製本日紀錄</button>
+            <button class="smallBtn" onclick="exportCSV()">匯出本日 CSV</button>
+            <button class="smallBtn danger" onclick="resetCurrentDay()">重置本日</button>
+            <button class="smallBtn danger" onclick="clearAllData()">清除全部</button>
+          </div>
+          <div class="footer">建議活動前先用測試資料演練一次，正式抽籤前再重置當日資料。</div>
+        </section>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const TOTAL = 300;
+    const DAYS = {
+      "0530": { label: "5/30（六）", storageKey: "wenshia_lottery_0530" },
+      "0531": { label: "5/31（日）", storageKey: "wenshia_lottery_0531" }
+    };
+
+    let currentDay = "0530";
+    let rollingTimer = null;
+    let isDrawing = false;
+    let currentMode = "stage";
+
+    function padNumber(n){ return String(n).padStart(3, "0"); }
+
+    function getDayData(dayKey){
+      const raw = localStorage.getItem(DAYS[dayKey].storageKey);
+      if(raw){
+        try{
+          const parsed = JSON.parse(raw);
+          if(Array.isArray(parsed.drawn) && Array.isArray(parsed.history)) return parsed;
+        }catch(err){ console.warn("localStorage 資料解析失敗，將重建資料", err); }
+      }
+      return { drawn: [], history: [] };
+    }
+
+    function saveDayData(dayKey, data){
+      localStorage.setItem(DAYS[dayKey].storageKey, JSON.stringify(data));
+    }
+
+    function getRemainingPool(dayKey){
+      const data = getDayData(dayKey);
+      const drawnSet = new Set(data.drawn);
+      const pool = [];
+      for(let i=1; i<=TOTAL; i++) if(!drawnSet.has(i)) pool.push(i);
+      return pool;
+    }
+
+    function setMode(mode){
+      if(isDrawing) return;
+      currentMode = mode;
+      document.getElementById("stageLayout").classList.toggle("hidden", mode !== "stage");
+      document.getElementById("managementLayout").classList.toggle("active", mode === "manage");
+      document.getElementById("stageModeBtn").classList.toggle("active", mode === "stage");
+      document.getElementById("manageModeBtn").classList.toggle("active", mode === "manage");
+      render();
+    }
+
+    function switchDay(dayKey){
+      if(isDrawing) return;
+      currentDay = dayKey;
+      ["stage-tab-0530","stage-tab-0531","manage-tab-0530","manage-tab-0531"].forEach(id => {
+        const el = document.getElementById(id); if(el) el.classList.remove("active");
+      });
+      document.getElementById(`stage-tab-${dayKey}`).classList.add("active");
+      document.getElementById(`manage-tab-${dayKey}`).classList.add("active");
+      document.getElementById("resultNumbers").innerHTML = '<div class="numBall">---</div>';
+      document.getElementById("message").textContent = "";
+      document.getElementById("resultLabel").textContent = "本輪中獎號碼";
+      render();
+    }
+
+    function drawNumbers(count){
+      const pool = getRemainingPool(currentDay);
+      if(pool.length === 0) return [];
+      if(count > pool.length) count = pool.length;
+      for(let i=pool.length-1; i>0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, count).sort((a,b)=>a-b);
+    }
+
+    function startDraw(){
+      if(isDrawing) return;
+      const input = document.getElementById("drawCount");
+      let count = parseInt(input.value, 10);
+      const pool = getRemainingPool(currentDay);
+      const message = document.getElementById("message");
+      message.textContent = "";
+      if(!Number.isInteger(count) || count < 1){ message.textContent = "請輸入有效的抽出人數。"; return; }
+      if(pool.length === 0){ message.textContent = "本日號碼已全數抽出。"; return; }
+      if(count > pool.length){
+        const ok = confirm(`目前只剩 ${pool.length} 個號碼。是否改為抽出剩餘 ${pool.length} 位？`);
+        if(!ok) return;
+        count = pool.length; input.value = count;
+      }
+      isDrawing = true;
+      document.getElementById("drawBtn").disabled = true;
+      document.getElementById("resultBox").classList.add("rolling");
+      document.getElementById("resultLabel").textContent = "抽籤中";
+      const resultContainer = document.getElementById("resultNumbers");
+      rollingTimer = setInterval(() => {
+        const temp = [];
+        for(let i=0; i<count; i++) temp.push(padNumber(pool[Math.floor(Math.random() * pool.length)]));
+        resultContainer.innerHTML = temp.map(n => `<div class="numBall">${n}</div>`).join("");
+      }, 85);
+      setTimeout(() => {
+        clearInterval(rollingTimer);
+        const winners = drawNumbers(count);
+        const data = getDayData(currentDay);
+        const nextRound = data.history.length + 1;
+        const timeText = new Date().toLocaleString("zh-TW", {hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+        data.drawn.push(...winners);
+        data.history.push({day:DAYS[currentDay].label,round:nextRound,time:timeText,winners:winners.map(padNumber)});
+        saveDayData(currentDay, data);
+        resultContainer.innerHTML = winners.map(n => `<div class="numBall">${padNumber(n)}</div>`).join("");
+        document.getElementById("resultLabel").textContent = `${DAYS[currentDay].label} 第 ${nextRound} 輪中獎號碼`;
+        document.getElementById("resultBox").classList.remove("rolling");
+        document.getElementById("drawBtn").disabled = false;
+        isDrawing = false;
+        render();
+      }, 2000);
+    }
+
+    function render(){
+      const data = getDayData(currentDay);
+      const drawnCount = data.drawn.length;
+      const remaining = TOTAL - drawnCount;
+      document.getElementById("drawnCount").textContent = drawnCount;
+      document.getElementById("remainingCount").textContent = remaining;
+      document.getElementById("currentDayLabel").textContent = DAYS[currentDay].label;
+      document.getElementById("recentTitle").textContent = "最近抽籤紀錄";
+      renderRecent(data);
+      renderFullHistory(data);
+    }
+
+    function renderRecent(data){
+      const recentEl = document.getElementById("recentItems");
+      const recent = data.history.slice().reverse().slice(0,3);
+      if(recent.length === 0){
+        recentEl.innerHTML = '<div class="recentItem"><div class="recentMeta">尚未抽籤</div><div class="recentNums">---</div></div>';
+        return;
+      }
+      recentEl.innerHTML = recent.map(item => `
+        <div class="recentItem">
+          <div class="recentMeta">第 ${item.round} 輪｜${item.time.split(" ")[1] || item.time}</div>
+          <div class="recentNums">${item.winners.join("　")}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderFullHistory(data){
+      const historyEl = document.getElementById("history");
+      if(!historyEl) return;
+      if(data.history.length === 0){
+        historyEl.innerHTML = `<div style="color:var(--muted);font-weight:800;line-height:1.6;">${DAYS[currentDay].label} 尚未抽籤。<br>請回到主持模式開始抽籤。</div>`;
+        return;
+      }
+      historyEl.innerHTML = data.history.slice().reverse().map(item => `
+        <div class="historyItem">
+          <div class="historyTop"><span>第 ${item.round} 輪</span><span>${item.time}</span></div>
+          <div class="historyNums">${item.winners.join("　")}</div>
+        </div>
+      `).join("");
+    }
+
+    function buildHistoryText(dayKey = currentDay){
+      const data = getDayData(dayKey);
+      if(data.history.length === 0) return `${DAYS[dayKey].label} 尚無抽籤紀錄。`;
+      return [
+        `2026 聞到夏天｜文夏紀念熱炒杯抽籤紀錄`,
+        `日期：${DAYS[dayKey].label}`,
+        `已抽出：${data.drawn.length}，剩餘：${TOTAL - data.drawn.length}`,
+        "",
+        ...data.history.map(item => `第 ${item.round} 輪｜${item.time}｜${item.winners.join("、")}`)
+      ].join("\n");
+    }
+
+    async function copyHistory(){
+      const text = buildHistoryText();
+      try{ await navigator.clipboard.writeText(text); }
+      catch(err){
+        const textarea = document.createElement("textarea"); textarea.value = text; document.body.appendChild(textarea); textarea.select(); document.execCommand("copy"); textarea.remove();
+      }
+      document.getElementById("message").textContent = "抽籤紀錄已複製。";
+    }
+
+    function exportCSV(){
+      const data = getDayData(currentDay);
+      const rows = [["日期","輪次","抽出時間","中獎號碼"]];
+      data.history.forEach(item => item.winners.forEach(winner => rows.push([item.day, item.round, item.time, winner])));
+      const csv = rows.map(row => row.map(cell => `"${String(cell).replaceAll('"','""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = `聞到夏天_文夏熱炒杯抽籤紀錄_${currentDay}.csv`; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    }
+
+    function resetCurrentDay(){
+      const label = DAYS[currentDay].label;
+      if(!confirm(`確定要重置 ${label} 的抽籤資料嗎？\n此動作不會影響另一日資料。`)) return;
+      if(!confirm(`再次確認：將清除 ${label} 所有已抽號碼與紀錄。確定執行？`)) return;
+      localStorage.removeItem(DAYS[currentDay].storageKey);
+      document.getElementById("resultNumbers").innerHTML = '<div class="numBall">---</div>';
+      document.getElementById("resultLabel").textContent = "本輪中獎號碼";
+      document.getElementById("message").textContent = `${label} 已重置。`;
+      render();
+    }
+
+    function clearAllData(){
+      if(!confirm("警告：這會清除 5/30 與 5/31 全部抽籤資料。確定嗎？")) return;
+      if(!confirm("再次確認：全部資料將無法復原。確定清除？")) return;
+      Object.values(DAYS).forEach(day => localStorage.removeItem(day.storageKey));
+      document.getElementById("resultNumbers").innerHTML = '<div class="numBall">---</div>';
+      document.getElementById("resultLabel").textContent = "本輪中獎號碼";
+      document.getElementById("message").textContent = "全部資料已清除。";
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
